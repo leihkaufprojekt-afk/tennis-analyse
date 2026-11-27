@@ -18,7 +18,7 @@ const fpsBtn = $('#fps');
 const FPS_CHOICES = [null, 24, 25, 30, 50, 60, 120, 240]; // null = automatisch erkennen
 
 const state = {
-  tool: 'line',
+  tool: 'circle',
   color: '#ff3b30',
   shapes: [],        // fertige Zeichnungen (Koordinaten 0..1 relativ zum Videobild)
   current: null,     // Zeichnung, die gerade mit dem Finger gezogen wird
@@ -276,15 +276,11 @@ function updateTime(t) {
 /* ---------------- Zeichnen ---------------- */
 
 $('#tools').addEventListener('click', (e) => {
-  const b = e.target.closest('.btn');
+  const b = e.target.closest('.tool');
   if (!b) return;
-  if (b.dataset.tool) {
-    state.tool = b.dataset.tool;
-    document.querySelectorAll('#tools [data-tool]').forEach((x) => x.classList.toggle('on', x === b));
-  } else if (b.dataset.color) {
-    state.color = b.dataset.color;
-    document.querySelectorAll('#tools [data-color]').forEach((x) => x.classList.toggle('on', x === b));
-  }
+  state.tool = b.dataset.tool;
+  state.color = b.dataset.color;
+  document.querySelectorAll('#tools .tool').forEach((x) => x.classList.toggle('on', x === b));
 });
 
 $('#undo').addEventListener('click', () => { state.shapes.pop(); redraw(); });

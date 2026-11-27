@@ -12,8 +12,8 @@ Videos bleiben auf dem Gerät – es wird nichts hochgeladen.
 | Stoppen | Play/Pause-Knopf oder einfach aufs laufende Video tippen |
 | Bild für Bild | ⏮ / ⏭ – gedrückt halten = mehrere Bilder |
 | Geschwindigkeit | 0,25× · 0,5× · 0,75× · 1× |
-| Zeichnen (im Standbild) | Linie: ziehen · Kreis: von der Mitte nach außen ziehen · Kreuz: tippen (oder ziehen für Größe) |
-| Farbe | Rot / Grün |
+| Werkzeug wählen | 6 Knöpfe: Kreis, Linie, Kreuz – jeweils in Rot (obere Reihe) und Grün (untere Reihe). Kreise sind immer hohl. |
+| Zeichnen (im Standbild) | Kreis: von der Mitte nach außen ziehen · Linie: ziehen · Kreuz: tippen (oder ziehen für Größe) |
 | Löschen | „Rückgängig“, „Alles löschen“ – **beim Drücken auf Play wird automatisch gelöscht** |
 | fps | Wird beim Abspielen automatisch erkannt. Antippen schaltet manuell um (24/25/30/50/60/120/240) |
 

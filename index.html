@@ -63,18 +63,30 @@
       <button class="btn on" data-rate="1" type="button">1×</button>
     </div>
 
-    <div class="row seg" id="tools" role="group" aria-label="Werkzeug">
-      <button class="btn on" data-tool="line" type="button" aria-label="Linie">
-        <svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
-      </button>
-      <button class="btn" data-tool="circle" type="button" aria-label="Kreis">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
-      </button>
-      <button class="btn" data-tool="cross" type="button" aria-label="Kreuz">
-        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
-      </button>
-      <button class="btn swatch red on" data-color="#ff3b30" type="button" aria-label="Rot"></button>
-      <button class="btn swatch green" data-color="#34c759" type="button" aria-label="Grün"></button>
+    <!-- Jeder Knopf = Form + Farbe, genau so wie sie gezeichnet wird -->
+    <div id="tools" role="group" aria-label="Werkzeug">
+      <div class="row seg">
+        <button class="btn tool red on" data-tool="circle" data-color="#ff3b30" type="button" aria-label="Roter Kreis">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
+        </button>
+        <button class="btn tool red" data-tool="line" data-color="#ff3b30" type="button" aria-label="Rote Linie">
+          <svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+        </button>
+        <button class="btn tool red" data-tool="cross" data-color="#ff3b30" type="button" aria-label="Rotes Kreuz">
+          <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+        </button>
+      </div>
+      <div class="row seg">
+        <button class="btn tool green" data-tool="circle" data-color="#34c759" type="button" aria-label="Grüner Kreis">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
+        </button>
+        <button class="btn tool green" data-tool="line" data-color="#34c759" type="button" aria-label="Grüne Linie">
+          <svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+        </button>
+        <button class="btn tool green" data-tool="cross" data-color="#34c759" type="button" aria-label="Grünes Kreuz">
+          <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="row">
