@@ -17,9 +17,13 @@
 <body>
   <!-- Obere Leiste -->
   <header id="topbar">
-    <label class="btn primary" id="loadBtn">
-      Video laden
-      <input id="file" type="file" accept="video/*">
+    <label class="btn primary load">
+      Spieler laden
+      <input id="file0" type="file" accept="video/*">
+    </label>
+    <label class="btn profi load">
+      Profi laden
+      <input id="file1" type="file" accept="video/*">
     </label>
     <button class="btn" id="mute" type="button">Ton aus</button>
     <button class="btn" id="fps" type="button" title="Bilder pro Sekunde – tippen zum Ändern">30 fps</button>
@@ -28,11 +32,23 @@
 
   <!-- Videobereich: hier liegt NICHTS über dem Bild außer den eigenen Zeichnungen -->
   <main id="stage">
-    <div id="empty">Tippe auf <b>„Video laden“</b> und wähle ein Video aus deiner Mediathek.</div>
-    <div id="frame">
-      <video id="video" playsinline webkit-playsinline muted preload="auto"
-             disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
-      <canvas id="draw"></canvas>
+    <div id="empty">Tippe auf <b>„Spieler laden“</b> und wähle ein Video aus deiner Mediathek.<br><br>
+      Zum Vergleichen zusätzlich <b>„Profi laden“</b>.</div>
+    <div id="panes">
+      <div class="pane" id="pane0" hidden>
+        <div class="frame">
+          <video playsinline webkit-playsinline muted preload="auto"
+                 disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+          <canvas></canvas>
+        </div>
+      </div>
+      <div class="pane" id="pane1" hidden>
+        <div class="frame">
+          <video playsinline webkit-playsinline muted preload="auto"
+                 disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+          <canvas></canvas>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -61,6 +77,14 @@
       <button class="btn" data-rate="0.5" type="button">0,5×</button>
       <button class="btn" data-rate="0.75" type="button">0,75×</button>
       <button class="btn on" data-rate="1" type="button">1×</button>
+    </div>
+
+    <!-- Nur sichtbar, wenn zwei Videos geladen sind -->
+    <div class="row compare">
+      <button class="btn" id="layoutBtn" type="button">Ansicht: Auto</button>
+      <button class="btn" id="couple" type="button">Koppeln</button>
+      <button class="btn" id="mirror" type="button">Spiegeln</button>
+      <button class="btn danger x" id="removeProfi" type="button" aria-label="Profi-Video entfernen">✕</button>
     </div>
 
     <!-- Jeder Knopf = Form + Farbe, genau so wie sie gezeichnet wird -->
@@ -134,8 +158,6 @@
       <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
     </button>
   </nav>
-
-  <div id="hint" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>

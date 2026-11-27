@@ -8,7 +8,7 @@ Videos bleiben auf dem Gerät – es wird nichts hochgeladen.
 
 | Was | Wie |
 |---|---|
-| Video laden | „Video laden“ → aus Fotos oder Dateien wählen |
+| Video laden | „Spieler laden“ → aus Fotos oder Dateien wählen |
 | Stoppen | Play/Pause-Knopf oder einfach aufs laufende Video tippen |
 | Bild für Bild | ⏮ / ⏭ – gedrückt halten = mehrere Bilder |
 | Geschwindigkeit | 0,25× · 0,5× · 0,75× · 1× |
@@ -16,6 +16,20 @@ Videos bleiben auf dem Gerät – es wird nichts hochgeladen.
 | Zeichnen (im Standbild) | Kreis: von der Mitte nach außen ziehen · Linie: ziehen · Kreuz: tippen (oder ziehen für Größe) |
 | Löschen | „Rückgängig“, „Alles löschen“ – **beim Drücken auf Play wird automatisch gelöscht** |
 | fps | Wird beim Abspielen automatisch erkannt. Antippen schaltet manuell um (24/25/30/50/60/120/240) |
+
+### Vergleich mit Profi
+1. „Spieler laden“ und zusätzlich „Profi laden“.
+2. Die App stellt beide Videos automatisch **nebeneinander** (Hochkant-Videos) oder
+   **untereinander** (Quer-Videos). „Ansicht“ schaltet um: Auto → Nebeneinander → Untereinander.
+3. Das bediente Video hat einen dünnen blauen Rahmen. Auf ein Video tippen = es wird bedient.
+4. Beide Videos einzeln auf den gleichen Moment stellen (z. B. Treffpunkt), dann **„Koppeln“**:
+   Play, Zeitlupe, Bild für Bild und Zeitleiste steuern jetzt beide gemeinsam.
+   Nochmal tippen = entkoppeln.
+5. **„Spiegeln“** dreht das gewählte Video seitenverkehrt (z. B. Linkshänder vs. Rechtshänder).
+6. **✕** entfernt das Profi-Video wieder.
+
+Hinweise: Das Profi-Video läuft immer ohne Ton (iOS spielt nur ein Video mit Ton).
+Haben die Videos unterschiedliche Bildraten, ist die Kopplung zeitgenau, aber nicht immer bildgenau.
 
 ### Aufnahme-Modus
 Reduzierte Ansicht für die iPhone-Bildschirmaufnahme: Video groß, daneben (Querformat)

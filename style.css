@@ -46,8 +46,11 @@ body {
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) 240px;
   }
-  #topbar { flex-direction: column; flex-wrap: nowrap; }
-  #topbar .btn { width: 100%; }
+  #topbar { display: grid; grid-template-columns: 1fr 1fr; font-size: 14px; }
+  #topbar .btn { padding: 0 6px; }
+  #topbar #recBtn { grid-column: span 2; }
+  .compare { flex-wrap: wrap; }
+  .compare .btn { flex: 1 1 40%; font-size: 13px; }
   #controls { overflow-y: auto; justify-content: flex-start; }
   .timeline { flex-wrap: wrap; }
   .timeline input { flex-basis: 100%; }
@@ -78,15 +81,30 @@ body.rec #recbar {
   }
 }
 
-/* Video + Zeichenfläche exakt übereinander, Größe setzt app.js */
-#frame { position: relative; display: none; }
-body.has-video #frame { display: block; }
+/* Ein oder zwei Videos: nebeneinander (Standard) oder untereinander (.col) */
+#panes { position: absolute; inset: 0; display: none; gap: 6px; }
+#panes.col { flex-direction: column; }
+body.has-video #panes { display: flex; }
 body.has-video #empty { display: none; }
 #empty { color: var(--muted); text-align: center; padding: 24px; max-width: 320px; }
+.pane { flex: 1 1 0; min-width: 0; min-height: 0; position: relative;
+        display: flex; align-items: center; justify-content: center; }
+.pane[hidden] { display: none; }
 
-#video, #draw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#video { object-fit: fill; pointer-events: none; background: #000; }
-#draw { touch-action: none; }
+/* Video + Zeichenfläche exakt übereinander, Größe setzt app.js */
+.frame { position: relative; }
+.frame video, .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.frame video { object-fit: fill; pointer-events: none; background: #000; }
+.frame video.mirrored { transform: scaleX(-1); }
+.frame canvas { touch-action: none; }
+
+/* Welches Video wird bedient? Dünner Rahmen AUSSERHALB des Bildes (nur ungekoppelt) */
+body.two:not(.coupled) .pane.active .frame { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Vergleichs-Knöpfe nur mit zwei Videos */
+body:not(.two) .compare { display: none; }
+.compare .btn { font-size: 14px; padding: 0 6px; }
+.compare .x { flex: 0 0 48px; }
 
 /* Safari-Standardsteuerung & großen Play-Button sicher unterdrücken */
 video::-webkit-media-controls,
@@ -124,8 +142,9 @@ video::-webkit-media-controls-play-button {
 .btn.danger { color: var(--red); }
 .btn svg { width: 22px; height: 22px; fill: currentColor; }
 
-#loadBtn { position: relative; overflow: hidden; }
-#file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.btn.profi { background: #5e5ce6; }
+.load { position: relative; overflow: hidden; }
+.load input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 
 .row { display: flex; gap: 6px; align-items: center; }
 .row > .btn { flex: 1; }
@@ -148,13 +167,3 @@ body.playing .i-pause { display: block; }
 .tool.on { background: #3a3a3a; color: inherit; box-shadow: inset 0 0 0 2px var(--btn-on); }
 .tool.red.on { color: var(--red); }
 .tool.green.on { color: var(--green); }
-
-/* Kurzer Hinweis (nur beim Wechsel in den Aufnahme-Modus, verschwindet von selbst) */
-#hint {
-  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  background: rgba(30,30,30,.92); color: #fff; border-radius: 12px;
-  padding: 10px 14px; font-size: 14px; max-width: 90vw; text-align: center;
-  opacity: 0; pointer-events: none; transition: opacity .3s;
-}
-#hint.show { opacity: 1; }
