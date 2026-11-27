@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tennis-Analyse">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>Tennis-Analyse</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Obere Leiste -->
+  <header id="topbar">
+    <label class="btn primary" id="loadBtn">
+      Video laden
+      <input id="file" type="file" accept="video/*">
+    </label>
+    <button class="btn" id="mute" type="button">Ton aus</button>
+    <button class="btn" id="fps" type="button" title="Bilder pro Sekunde – tippen zum Ändern">30 fps</button>
+    <button class="btn rec" id="recBtn" type="button">● Aufnahme-Modus</button>
+  </header>
+
+  <!-- Videobereich: hier liegt NICHTS über dem Bild außer den eigenen Zeichnungen -->
+  <main id="stage">
+    <div id="empty">Tippe auf <b>„Video laden“</b> und wähle ein Video aus deiner Mediathek.</div>
+    <div id="frame">
+      <video id="video" playsinline webkit-playsinline muted preload="auto"
+             disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+      <canvas id="draw"></canvas>
+    </div>
+  </main>
+
+  <!-- Steuerung unter (Hochformat) bzw. neben (Querformat) dem Video -->
+  <section id="controls">
+    <div class="row transport">
+      <button class="btn icon" id="prev" type="button" aria-label="Ein Bild zurück">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+      </button>
+      <button class="btn icon play" id="play" type="button" aria-label="Abspielen">
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+      <button class="btn icon" id="next" type="button" aria-label="Ein Bild vor">
+        <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+      </button>
+    </div>
+
+    <div class="row timeline">
+      <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Zeitleiste">
+      <span id="time">0:00.00</span>
+    </div>
+
+    <div class="row seg" id="speeds" role="group" aria-label="Geschwindigkeit">
+      <button class="btn" data-rate="0.25" type="button">0,25×</button>
+      <button class="btn" data-rate="0.5" type="button">0,5×</button>
+      <button class="btn" data-rate="0.75" type="button">0,75×</button>
+      <button class="btn on" data-rate="1" type="button">1×</button>
+    </div>
+
+    <div class="row seg" id="tools" role="group" aria-label="Werkzeug">
+      <button class="btn on" data-tool="line" type="button" aria-label="Linie">
+        <svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+      </button>
+      <button class="btn" data-tool="circle" type="button" aria-label="Kreis">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
+      </button>
+      <button class="btn" data-tool="cross" type="button" aria-label="Kreuz">
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+      </button>
+      <button class="btn swatch red on" data-color="#ff3b30" type="button" aria-label="Rot"></button>
+      <button class="btn swatch green" data-color="#34c759" type="button" aria-label="Grün"></button>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="undo" type="button">↶ Rückgängig</button>
+      <button class="btn danger" id="clear" type="button">Alles löschen</button>
+    </div>
+  </section>
+
+  <div id="hint" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

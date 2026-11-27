@@ -1,0 +1,138 @@
+:root {
+  --bg: #000;
+  --panel: #141414;
+  --btn: #262626;
+  --btn-on: #f2f2f2;
+  --text: #f2f2f2;
+  --muted: #9a9a9a;
+  --red: #ff3b30;
+  --green: #34c759;
+  --accent: #0a84ff;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+/* Gesamtlayout: Hochformat = oben Leiste, Mitte Video, unten Steuerung */
+body {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-areas: "top" "stage" "ctrl";
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+#topbar { grid-area: top; display: flex; gap: 6px; padding: 6px; flex-wrap: wrap; background: var(--panel); }
+#stage  { grid-area: stage; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; }
+#controls { grid-area: ctrl; display: flex; flex-direction: column; gap: 6px; padding: 6px; background: var(--panel); }
+
+/* Querformat: Video links, Bedienung als schmale Spalte rechts */
+@media (orientation: landscape) {
+  body {
+    grid-template-areas: "stage top" "stage ctrl";
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+  #topbar { flex-direction: column; flex-wrap: nowrap; }
+  #topbar .btn { width: 100%; }
+  #controls { overflow-y: auto; justify-content: flex-start; }
+  .timeline { flex-wrap: wrap; }
+  .timeline input { flex-basis: 100%; }
+  #time { min-width: 0; width: 100%; text-align: center; }
+}
+.row > .btn { white-space: nowrap; }
+
+/* Aufnahme-Modus: nur Video + Zeichnungen */
+body.rec { grid-template-areas: "stage"; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+body.rec #topbar, body.rec #controls { display: none; }
+
+/* Video + Zeichenfläche exakt übereinander, Größe setzt app.js */
+#frame { position: relative; display: none; }
+body.has-video #frame { display: block; }
+body.has-video #empty { display: none; }
+#empty { color: var(--muted); text-align: center; padding: 24px; max-width: 320px; }
+
+#video, #draw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#video { object-fit: fill; pointer-events: none; background: #000; }
+#draw { touch-action: none; }
+
+/* Safari-Standardsteuerung & großen Play-Button sicher unterdrücken */
+video::-webkit-media-controls,
+video::-webkit-media-controls-panel,
+video::-webkit-media-controls-start-playback-button,
+video::-webkit-media-controls-overlay-play-button,
+video::-webkit-media-controls-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--btn);
+  color: var(--text);
+  font: inherit;
+  min-height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.btn:active { filter: brightness(1.4); }
+.btn.on { background: var(--btn-on); color: #000; }
+.btn.primary { background: var(--accent); }
+.btn.rec { color: var(--red); }
+.btn.danger { color: var(--red); }
+.btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+#loadBtn { position: relative; overflow: hidden; }
+#file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+.row { display: flex; gap: 6px; align-items: center; }
+.row > .btn { flex: 1; }
+
+.transport .btn { min-height: 52px; }
+.transport .play { flex: 1.4; }
+.i-pause { display: none; }
+body.playing .i-play { display: none; }
+body.playing .i-pause { display: block; }
+
+.timeline input { flex: 1; accent-color: var(--accent); height: 32px; }
+#time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 112px; text-align: right; }
+
+.seg .btn { padding: 0 4px; }
+.swatch { max-width: 56px; }
+.swatch::after { content: ""; width: 22px; height: 22px; border-radius: 50%; }
+.swatch.red::after { background: var(--red); }
+.swatch.green::after { background: var(--green); }
+.swatch.on { background: #555; box-shadow: inset 0 0 0 2px var(--btn-on); }
+
+/* Kurzer Hinweis (nur beim Wechsel in den Aufnahme-Modus, verschwindet von selbst) */
+#hint {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: rgba(30,30,30,.92); color: #fff; border-radius: 12px;
+  padding: 10px 14px; font-size: 14px; max-width: 90vw; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+#hint.show { opacity: 1; }

@@ -1,0 +1,34 @@
+# Tennis-Analyse
+
+Web-App (PWA) fürs iPhone: Videos Bild für Bild ansehen, im Standbild einzeichnen
+und das Ganze per iPhone-Bildschirmaufnahme an Kunden schicken.
+Videos bleiben auf dem Gerät – es wird nichts hochgeladen.
+
+## Bedienung
+
+| Was | Wie |
+|---|---|
+| Video laden | „Video laden“ → aus Fotos oder Dateien wählen |
+| Stoppen | Play/Pause-Knopf oder einfach aufs laufende Video tippen |
+| Bild für Bild | ⏮ / ⏭ – gedrückt halten = mehrere Bilder |
+| Geschwindigkeit | 0,25× · 0,5× · 0,75× · 1× |
+| Zeichnen (im Standbild) | Linie: ziehen · Kreis: von der Mitte nach außen ziehen · Kreuz: tippen (oder ziehen für Größe) |
+| Farbe | Rot / Grün |
+| Löschen | „Rückgängig“, „Alles löschen“ – **beim Drücken auf Play wird automatisch gelöscht** |
+| fps | Wird beim Abspielen automatisch erkannt. Antippen schaltet manuell um (24/25/30/50/60/120/240) |
+
+### Aufnahme-Modus
+Blendet alle Knöpfe aus – nur Video und Zeichnungen sind sichtbar.
+
+- 1 Finger: zeichnen bzw. Video anhalten
+- 2 Finger tippen: Play / Pause
+- 2 Finger seitlich wischen: Bild für Bild vor/zurück
+- 2 Finger ca. 1 Sekunde halten: Aufnahme-Modus beenden
+
+### Tipp fürs iPhone
+In Safari: Teilen → „Zum Home-Bildschirm“. Dann startet die App ohne Safari-Leisten
+und nutzt im Querformat den ganzen Bildschirm.
+
+## Technik
+Reines HTML/CSS/JavaScript ohne Build-Schritt. Gehostet über GitHub Pages.
+Dateien: `index.html`, `style.css`, `app.js`, `sw.js` (Offline), `manifest.webmanifest`.
