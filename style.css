@@ -55,9 +55,28 @@ body {
 }
 .row > .btn { white-space: nowrap; }
 
-/* Aufnahme-Modus: nur Video + Zeichnungen */
-body.rec { grid-template-areas: "stage"; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+/* Aufnahme-Modus: Video + schmale Leiste (Hochformat unten, Querformat rechts) */
+#recbar { grid-area: bar; display: none; gap: 5px; padding: 5px; background: var(--panel); }
+#recbar .btn { min-height: 44px; padding: 0; }
+#recbar .end { font-weight: 600; font-size: 14px; }
+body.rec { grid-template-areas: "stage" "bar"; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
 body.rec #topbar, body.rec #controls { display: none; }
+body.rec #recbar {
+  display: grid;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;           /* Hochformat: obere Reihe rot, untere grün */
+  grid-auto-columns: minmax(0, 1fr);
+}
+@media (orientation: landscape) {
+  body.rec { grid-template-areas: "stage bar"; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) auto; }
+  body.rec #recbar {
+    grid-template-rows: none;
+    grid-template-columns: repeat(2, 48px); /* Querformat: linke Spalte rot, rechte grün */
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    align-content: center;
+  }
+}
 
 /* Video + Zeichenfläche exakt übereinander, Größe setzt app.js */
 #frame { position: relative; display: none; }

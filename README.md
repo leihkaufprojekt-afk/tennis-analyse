@@ -18,12 +18,19 @@ Videos bleiben auf dem Gerät – es wird nichts hochgeladen.
 | fps | Wird beim Abspielen automatisch erkannt. Antippen schaltet manuell um (24/25/30/50/60/120/240) |
 
 ### Aufnahme-Modus
-Blendet alle Knöpfe aus – nur Video und Zeichnungen sind sichtbar.
+Reduzierte Ansicht für die iPhone-Bildschirmaufnahme: Video groß, daneben (Querformat)
+bzw. darunter (Hochformat) eine schmale Leiste – nie über dem Bild. Die Leiste enthält:
+Bild zurück/vor, Play/Pause, Rückgängig, Alles löschen, „Ende“ und die 6 Werkzeuge
+(rot und grün, das gewählte ist umrandet).
 
+Zusätzliche Fingergesten auf dem Video:
 - 1 Finger: zeichnen bzw. Video anhalten
 - 2 Finger tippen: Play / Pause
 - 2 Finger seitlich wischen: Bild für Bild vor/zurück
 - 2 Finger ca. 1 Sekunde halten: Aufnahme-Modus beenden
+
+Die App nimmt selbst nichts auf. Aufgenommen wird mit der Bildschirmaufnahme des iPhones
+(Kontrollzentrum); das Video landet in der Fotos-App.
 
 ### Tipp fürs iPhone
 In Safari: Teilen → „Zum Home-Bildschirm“. Dann startet die App ohne Safari-Leisten

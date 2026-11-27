@@ -275,12 +275,14 @@ function updateTime(t) {
 
 /* ---------------- Zeichnen ---------------- */
 
-$('#tools').addEventListener('click', (e) => {
+// Werkzeugknöpfe gibt es zweimal (normale Steuerung + Aufnahme-Leiste) – beide bleiben synchron
+document.addEventListener('click', (e) => {
   const b = e.target.closest('.tool');
   if (!b) return;
   state.tool = b.dataset.tool;
   state.color = b.dataset.color;
-  document.querySelectorAll('#tools .tool').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tool').forEach((x) =>
+    x.classList.toggle('on', x.dataset.tool === state.tool && x.dataset.color === state.color));
 });
 
 $('#undo').addEventListener('click', () => { state.shapes.pop(); redraw(); });
@@ -458,13 +460,20 @@ function showHint(text, ms) {
 function setRec(on) {
   state.rec = on;
   body.classList.toggle('rec', on);
-  if (on) {
-    showHint('Aufnahme-Modus<br>2 Finger tippen = Play/Pause · 2 Finger wischen = Bild vor/zurück<br>2 Finger halten = beenden', 3500);
-  } else {
-    showHint('Aufnahme-Modus beendet', 1200);
-  }
 }
 $('#recBtn').addEventListener('click', () => setRec(true));
+
+holdRepeat($('#rprev'), () => stepFrame(-1));
+holdRepeat($('#rnext'), () => stepFrame(1));
+$('#recbar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'play') togglePlay();
+  else if (act === 'undo') { state.shapes.pop(); redraw(); }
+  else if (act === 'clear') { state.shapes = []; redraw(); }
+  else if (act === 'exit') setRec(false);
+});
 
 /* ---------------- iOS: Zoomen der Seite verhindern ---------------- */
 
