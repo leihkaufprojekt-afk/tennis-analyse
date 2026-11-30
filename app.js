@@ -44,6 +44,7 @@ class Pane {
     this.loaded = false;
     this.url = null;
     this.mirrored = false;
+    this.zoom = { s: 1, x: 0, y: 0 }; // Vergrößerung + Verschiebung (x/y als Anteil der Bildgröße)
     this.fpsManual = null;
     this.seekBusy = false;
     this.seekStarted = 0;
@@ -93,6 +94,7 @@ class Pane {
 
   loadUrl(url) {
     this.shapes = [];
+    this.zoom = { s: 1, x: 0, y: 0 };
     this.resetFps();
     this.loaded = true;
     this.el.hidden = false;
@@ -110,6 +112,7 @@ class Pane {
     this.loaded = false;
     this.el.hidden = true;
     this.shapes = [];
+    this.zoom = { s: 1, x: 0, y: 0 };
     this.setMirror(false);
   }
 
@@ -205,12 +208,53 @@ class Pane {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.w = w;
     this.h = h;
+    this.applyTransform();
     this.redraw();
   }
 
   setMirror(on) {
     this.mirrored = on;
-    this.video.classList.toggle('mirrored', on);
+    this.applyTransform();
+  }
+
+  /* ---------- Zoom ---------- */
+
+  // Video vergrößern/verschieben (und ggf. spiegeln). Die Zeichenfläche bleibt fest,
+  // die Zeichnungen werden passend umgerechnet – so bleiben Linien scharf.
+  applyTransform() {
+    const { s, x, y } = this.zoom;
+    let tf = `translate(${x * this.w}px, ${y * this.h}px) scale(${s})`;
+    if (this.mirrored) tf += ` translate(${this.w}px, 0) scale(-1, 1)`;
+    this.video.style.transform = tf;
+  }
+
+  resetZoom() {
+    this.zoom = { s: 1, x: 0, y: 0 };
+    this.applyTransform();
+    this.redraw();
+  }
+
+  // Zwei-Finger-Geste: g = Startwerte, cx/cy = aktuelle Fingermitte (Bildschirm), d = Fingerabstand
+  pinch(g, cx, cy, d) {
+    const r = this.canvas.getBoundingClientRect();
+    const w = this.w, h = this.h;
+    const s = Math.min(6, Math.max(1, g.s0 * d / g.d0));
+    // Der Bildpunkt, der anfangs zwischen den Fingern lag, bleibt zwischen den Fingern
+    const px = (g.c0x - g.t0x) / g.s0;
+    const py = (g.c0y - g.t0y) / g.s0;
+    let tx = (cx - r.left) - px * s;
+    let ty = (cy - r.top) - py * s;
+    tx = Math.min(0, Math.max(w - s * w, tx));
+    ty = Math.min(0, Math.max(h - s * h, ty));
+    this.zoom = { s, x: tx / w, y: ty / h };
+    this.applyTransform();
+    this.redraw();
+  }
+
+  // Videokoordinaten (0..1) → Bildschirm-Pixel auf der Zeichenfläche
+  toScreen(p) {
+    const { s, x, y } = this.zoom;
+    return { x: x * this.w + s * p.x * this.w, y: y * this.h + s * p.y * this.h };
   }
 
   redraw() {
@@ -221,7 +265,8 @@ class Pane {
 
   drawShape(s) {
     const { w, h, ctx } = this;
-    const ax = s.a.x * w, ay = s.a.y * h, bx = s.b.x * w, by = s.b.y * h;
+    const A = this.toScreen(s.a), B = this.toScreen(s.b);
+    const ax = A.x, ay = A.y, bx = B.x, by = B.y;
     const r = Math.hypot(bx - ax, by - ay);
     const lw = Math.max(3, Math.min(w, h) * 0.011);
     ctx.lineWidth = lw;
@@ -244,9 +289,14 @@ class Pane {
     ctx.stroke();
   }
 
+  // Bildschirm-Punkt → Videokoordinaten (0..1), berücksichtigt den Zoom
   toNorm(e) {
     const r = this.canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    const { s, x, y } = this.zoom;
+    return {
+      x: ((e.clientX - r.left) - x * this.w) / s / this.w,
+      y: ((e.clientY - r.top) - y * this.h) / s / this.h,
+    };
   }
 }
 
@@ -287,6 +337,7 @@ function clearDrawings() {
 }
 
 function play() {
+  stopReverse();
   // Beim Weiterlaufen werden die Zeichnungen automatisch gelöscht
   clearDrawings();
   panes.forEach((p) => { p.frameIdx = null; });
@@ -305,11 +356,12 @@ function play() {
 }
 
 function pauseAll() {
+  stopReverse();
   panes.forEach((p) => p.video.pause());
   if (isCoupled()) alignFollower();
 }
 
-function anyPlaying() { return panes.some((p) => p.playing()); }
+function anyPlaying() { return rev.on || panes.some((p) => p.playing()); }
 
 function togglePlay() {
   if (!panes.some((p) => p.loaded)) return;
@@ -338,6 +390,7 @@ function syncFollower() {
 }
 
 function step(delta) {
+  stopReverse();
   if (isCoupled()) {
     const t = panes[0].stepFrame(delta);
     if (t == null) return;
@@ -352,7 +405,68 @@ function step(delta) {
 }
 
 function updatePlayState() {
-  body.classList.toggle('playing', anyPlaying());
+  body.classList.toggle('playing', panes.some((p) => p.playing()));
+  body.classList.toggle('reversing', rev.on);
+}
+
+/* ---------- Rückwärts abspielen ----------
+ * Safari kann Videos nicht rückwärts abspielen. Deshalb springt die App im Takt der
+ * gewählten Geschwindigkeit Bild für Bild zurück. Wartet Safari noch auf ein Bild,
+ * wird gewartet; ist es zu langsam, werden Bilder übersprungen (die Zeit stimmt trotzdem). */
+
+const rev = { on: false, timer: 0, startWall: 0, startT: 0, lastIdx: null };
+
+function startReverse() {
+  if (!panes.some((p) => p.loaded)) return;
+  panes.forEach((p) => { p.video.pause(); p.frameIdx = null; });
+  clearDrawings();
+  if (isCoupled()) alignFollower();
+  rev.on = true;
+  rev.startWall = performance.now();
+  const c = controller();
+  rev.startT = c.time();
+  rev.lastIdx = Math.floor(rev.startT * c.fps() + 0.02); // aktuelles Bild – der erste Schritt geht davor
+  updatePlayState();
+  reverseTick();
+}
+
+function stopReverse() {
+  if (!rev.on) return;
+  rev.on = false;
+  clearTimeout(rev.timer);
+  panes.forEach((p) => { p.frameIdx = null; });
+  updatePlayState();
+}
+
+function reverseTick() {
+  if (!rev.on) return;
+  const now = performance.now();
+  const c = controller();
+  const busy = c.video.seeking || (isCoupled() && panes[1].video.seeking);
+  const t = Math.max(0, rev.startT - (now - rev.startWall) / 1000 * app.rate);
+  if (!busy) {
+    const fps = c.fps();
+    const idx = Math.floor(t * fps);
+    if (idx !== rev.lastIdx) {
+      rev.lastIdx = idx;
+      const tt = (idx + 0.5) / fps;
+      c.video.currentTime = tt;
+      if (isCoupled()) {
+        const b = panes[1];
+        const t2 = tt + app.offset;
+        if (t2 >= 0 && t2 < b.duration()) b.video.currentTime = t2;
+      }
+      updateTime(tt);
+    } else if (t <= 0) {
+      stopReverse();
+      return;
+    }
+  }
+  rev.timer = setTimeout(reverseTick, 12);
+}
+
+function toggleReverse() {
+  if (rev.on) pauseAll(); else startReverse();
 }
 
 /* ======================= Bedienelemente ======================= */
@@ -375,6 +489,8 @@ $('#file1').addEventListener('change', (e) => {
 });
 
 $('#play').addEventListener('click', togglePlay);
+$('#rev').addEventListener('click', toggleReverse);
+$('#zoomReset').addEventListener('click', () => panes.forEach((p) => p.resetZoom()));
 
 $('#mute').addEventListener('click', (e) => {
   const v = panes[0].video;
@@ -386,6 +502,7 @@ $('#speeds').addEventListener('click', (e) => {
   const b = e.target.closest('[data-rate]');
   if (!b) return;
   document.querySelectorAll('#speeds .btn').forEach((x) => x.classList.toggle('on', x === b));
+  if (rev.on) { rev.startT = controller().time(); rev.startWall = performance.now(); }
   app.rate = parseFloat(b.dataset.rate);
   panes.forEach((p) => { p.video.playbackRate = app.rate; p.video.defaultPlaybackRate = app.rate; });
 });
@@ -425,6 +542,7 @@ holdRepeat($('#rnext'), () => step(1));
 
 seek.addEventListener('input', () => {
   app.scrubbing = true;
+  stopReverse();
   const t = parseFloat(seek.value);
   panes.forEach((p) => p.video.pause());
   const c = controller();
@@ -556,7 +674,7 @@ function commit(pane, s) {
  *  - 1 Finger, Standbild    → zeichnen (Kreis: von Mitte aus ziehen, Linie: ziehen,
  *                              Kreuz: tippen oder ziehen für Größe)
  *  - 2 Finger tippen        → Play / Pause
- *  - 2 Finger seitlich wischen → Bild für Bild vor/zurück
+ *  - 2 Finger auseinander/zusammen → zoomen, 2 Finger verschieben → Ausschnitt bewegen
  *  - 2 Finger lange halten  → Aufnahme-Modus beenden
  */
 const pointers = new Map();
@@ -576,7 +694,7 @@ panes.forEach((pane) => {
     if (!pane.loaded) return;
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pane });
 
     if (pointers.size === 1) {
       setActive(pane.idx);
@@ -592,8 +710,17 @@ panes.forEach((pane) => {
     } else if (pointers.size === 2 && !gesture) {
       if (drawing) { const dp = drawing.pane; drawing = null; dp.redraw(); } // zweiter Finger = Geste
       const c = centroid();
+      const pts = [...pointers.values()];
+      const zp = pts[0].pane === pts[1].pane ? pts[0].pane : null; // beide Finger im selben Video
+      const cr = pane.canvas.getBoundingClientRect();
+      const zr = zp ? zp.canvas.getBoundingClientRect() : cr;
       gesture = {
-        start: performance.now(), cx: c.x, cy: c.y, moved: false, steps: 0, done: false,
+        start: performance.now(), cx: c.x, cy: c.y, moved: false, done: false,
+        zoomPane: zp,
+        d0: Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)),
+        s0: zp ? zp.zoom.s : 1,
+        c0x: c.x - zr.left, c0y: c.y - zr.top,
+        t0x: zp ? zp.zoom.x * zp.w : 0, t0y: zp ? zp.zoom.y * zp.h : 0,
         timer: setTimeout(() => {
           if (gesture && !gesture.moved) {
             gesture.done = true;
@@ -613,16 +740,14 @@ panes.forEach((pane) => {
     if (gesture) {
       if (pointers.size < 2) return;
       const c = centroid();
-      const dx = c.x - gesture.cx;
-      if (Math.abs(dx) > 14 || Math.abs(c.y - gesture.cy) > 14) {
+      const pts = [...pointers.values()].slice(0, 2);
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (!gesture.moved &&
+          (Math.abs(d - gesture.d0) > 12 || Math.hypot(c.x - gesture.cx, c.y - gesture.cy) > 12)) {
         gesture.moved = true;
         clearTimeout(gesture.timer);
       }
-      const steps = Math.trunc(dx / 22);
-      if (steps !== gesture.steps) {
-        step(steps - gesture.steps);
-        gesture.steps = steps;
-      }
+      if (gesture.moved && gesture.zoomPane) gesture.zoomPane.pinch(gesture, c.x, c.y, d);
       return;
     }
 
@@ -641,6 +766,8 @@ panes.forEach((pane) => {
     if (gesture) {
       if (pointers.size === 0) {
         clearTimeout(gesture.timer);
+        const zp = gesture.zoomPane;
+        if (zp && zp.zoom.s < 1.03) zp.resetZoom(); // fast ganz herausgezoomt → sauber auf 1:1
         const quick = performance.now() - gesture.start < 400;
         if (e.type === 'pointerup' && !gesture.moved && !gesture.done && quick) {
           // War das Video beim Antippen gelaufen, ist es jetzt schon gestoppt → so lassen
@@ -660,7 +787,7 @@ panes.forEach((pane) => {
         } else if (s.type === 'cross' && !s.pausedHere) {
           // Kreuz per Tippen: Standardgröße
           const r = Math.min(pane.w, pane.h) * 0.04;
-          s.b = { x: s.a.x + r / pane.w, y: s.a.y };
+          s.b = { x: s.a.x + r / (pane.w * pane.zoom.s), y: s.a.y };
           commit(pane, s);
         }
       }
@@ -684,6 +811,8 @@ $('#recbar').addEventListener('click', (e) => {
   if (!b) return;
   const act = b.dataset.act;
   if (act === 'play') togglePlay();
+  else if (act === 'rev') toggleReverse();
+  else if (act === 'zoom') panes.forEach((p) => p.resetZoom());
   else if (act === 'undo') undo();
   else if (act === 'clear') clearDrawings();
   else if (act === 'exit') setRec(false);
@@ -703,4 +832,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 updateUI();
 
 // Für Tests im Browser
-window.__app = { app, panes, step, play, togglePlay };
+window.__app = { app, panes, step, play, togglePlay, toggleReverse, rev };

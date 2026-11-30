@@ -61,6 +61,7 @@ body {
 /* Aufnahme-Modus: Video + schmale Leiste (Hochformat unten, Querformat rechts) */
 #recbar { grid-area: bar; display: none; gap: 5px; padding: 5px; background: var(--panel); }
 #recbar .btn { min-height: 44px; padding: 0; }
+@media (orientation: landscape) { #recbar .btn { min-height: 42px; } }
 #recbar .end { font-weight: 600; font-size: 14px; }
 body.rec { grid-template-areas: "stage" "bar"; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
 body.rec #topbar, body.rec #controls { display: none; }
@@ -95,7 +96,8 @@ body.has-video #empty { display: none; }
 .frame { position: relative; }
 .frame video, .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .frame video { object-fit: fill; pointer-events: none; background: #000; }
-.frame video.mirrored { transform: scaleX(-1); }
+.frame { overflow: hidden; } /* gezoomtes Video bleibt in seinem Rahmen */
+.frame video { transform-origin: 0 0; }
 .frame canvas { touch-action: none; }
 
 /* Welches Video wird bedient? Dünner Rahmen AUSSERHALB des Bildes (nur ungekoppelt) */
@@ -154,6 +156,12 @@ video::-webkit-media-controls-play-button {
 .i-pause { display: none; }
 body.playing .i-play { display: none; }
 body.playing .i-pause { display: block; }
+/* Rückwärts-Knopf: zeigt Pause, solange rückwärts läuft */
+.i-rpause { display: none; }
+body.reversing .i-rev { display: none; }
+body.reversing .i-rpause { display: block; }
+.zoombtn { font-weight: 600; }
+#undo, #clear { flex: 1.3; }
 
 .timeline input { flex: 1; accent-color: var(--accent); height: 32px; }
 #time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 112px; text-align: right; }
