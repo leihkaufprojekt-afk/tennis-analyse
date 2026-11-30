@@ -9,9 +9,7 @@ const $ = (s, root = document) => root.querySelector(s);
 const body = document.body;
 const seek = $('#seek');
 const timeEl = $('#time');
-const fpsBtn = $('#fps');
 
-const FPS_CHOICES = [null, 24, 25, 30, 50, 60, 120, 240]; // null = automatisch erkennen
 const COMMON_FPS = [24, 25, 30, 48, 50, 60, 90, 120, 240];
 const hasRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
 
@@ -19,11 +17,10 @@ const app = {
   tool: 'circle',
   color: '#ff3b30',
   active: 0,          // welches Video gerade bedient wird (0 = Spieler, 1 = Profi)
-  coupled: false,     // beide Videos laufen gemeinsam
+  coupled: false,     // „Beide“: beide Videos laufen gemeinsam
   offset: 0,          // Zeitversatz Profi − Spieler beim Koppeln
   layoutMode: 'auto', // 'auto' | 'row' (nebeneinander) | 'col' (untereinander)
   rate: 1,
-  rec: false,
   scrubbing: false,
 };
 const history = []; // Reihenfolge der Zeichnungen (für „Rückgängig“ über beide Videos)
@@ -152,10 +149,7 @@ class Pane {
     const f = 1 / s[Math.floor(s.length * 0.1)]; // kurze Abstände = echte Bildabstände
     const snap = COMMON_FPS.find((c) => Math.abs(f - c) / c < 0.05);
     const fps = snap || Math.round(f);
-    if (fps !== this.fpsDetected) {
-      this.fpsDetected = fps;
-      updateFpsLabel();
-    }
+    if (fps !== this.fpsDetected) this.fpsDetected = fps;
   }
 
   // Mehrere schnelle Sprünge werden gesammelt, damit Safari nicht überlastet wird
@@ -473,7 +467,12 @@ function toggleReverse() {
 
 $('#file0').addEventListener('change', (e) => {
   const f = e.target.files && e.target.files[0];
-  if (f) { panes[0].load(f); app.active = 0; updateUI(); }
+  if (f) {
+    panes[0].load(f);
+    app.active = 0;
+    if (isTwo()) selectBoth(true);
+    updateUI();
+  }
   e.target.value = '';
 });
 $('#file1').addEventListener('change', (e) => {
@@ -482,7 +481,7 @@ $('#file1').addEventListener('change', (e) => {
     panes[1].load(f);
     panes[1].video.muted = true; // iOS spielt nur ein Video mit Ton
     app.active = 1;
-    app.coupled = false;
+    if (isTwo()) selectBoth(true); // Sobald zwei Videos da sind: beide ausgewählt
     updateUI();
   }
   e.target.value = '';
@@ -507,21 +506,6 @@ $('#speeds').addEventListener('click', (e) => {
   panes.forEach((p) => { p.video.playbackRate = app.rate; p.video.defaultPlaybackRate = app.rate; });
 });
 
-function updateFpsLabel() {
-  const p = controller();
-  if (p.fpsManual) fpsBtn.textContent = p.fpsManual + ' fps';
-  else fpsBtn.textContent = (p.fpsDetected ? p.fpsDetected : '30?') + ' fps (auto)';
-}
-
-fpsBtn.addEventListener('click', () => {
-  const p = controller();
-  const i = FPS_CHOICES.indexOf(p.fpsManual);
-  p.fpsManual = FPS_CHOICES[(i + 1) % FPS_CHOICES.length];
-  p.frameIdx = null;
-  updateFpsLabel();
-  updateTime();
-});
-
 // Gedrückt halten = wiederholt springen
 function holdRepeat(btn, fn) {
   let t1 = null, t2 = null;
@@ -537,8 +521,6 @@ function holdRepeat(btn, fn) {
 }
 holdRepeat($('#prev'), () => step(-1));
 holdRepeat($('#next'), () => step(1));
-holdRepeat($('#rprev'), () => step(-1));
-holdRepeat($('#rnext'), () => step(1));
 
 seek.addEventListener('input', () => {
   app.scrubbing = true;
@@ -568,7 +550,7 @@ function updateTime(t) {
   if (!app.scrubbing) seek.value = t;
 }
 
-/* ---------- Vergleich: Ansicht, Koppeln, Spiegeln, Profi entfernen ---------- */
+/* ---------- Vergleich: Ansicht, Beide, Spiegeln, Profi entfernen ---------- */
 
 const LAYOUT_LABEL = { auto: 'Ansicht: Auto', row: 'Nebeneinander', col: 'Untereinander' };
 
@@ -579,15 +561,20 @@ $('#layoutBtn').addEventListener('click', () => {
   updateUI();
 });
 
+// „Beide“ an: beide Videos sind ausgewählt und laufen gemeinsam – mit dem Zeitabstand,
+// den sie in diesem Moment zueinander haben.
+function selectBoth(on) {
+  if (on) {
+    pauseAll();
+    panes.forEach((p) => { p.frameIdx = null; });
+    app.offset = panes[1].time() - panes[0].time();
+  }
+  app.coupled = on;
+}
+
 $('#couple').addEventListener('click', () => {
   if (!isTwo()) return;
-  if (app.coupled) {
-    app.coupled = false;
-  } else {
-    panes.forEach((p) => { p.video.pause(); p.frameIdx = null; });
-    app.offset = panes[1].time() - panes[0].time();
-    app.coupled = true;
-  }
+  selectBoth(!app.coupled);
   updateUI();
 });
 
@@ -636,24 +623,21 @@ function updateUI() {
   panes.forEach((p, k) => p.el.classList.toggle('active', k === app.active));
   const cb = $('#couple');
   cb.classList.toggle('on', isCoupled());
-  cb.textContent = isCoupled() ? 'Gekoppelt' : 'Koppeln';
+  cb.textContent = isCoupled() ? '✓ Beide' : 'Beide';
   $('#mirror').classList.toggle('on', activePane().mirrored);
   $('#layoutBtn').textContent = LAYOUT_LABEL[app.layoutMode];
-  updateFpsLabel();
   updateTime();
   updatePlayState();
 }
 
 /* ======================= Zeichnen ======================= */
 
-// Werkzeugknöpfe gibt es zweimal (normale Steuerung + Aufnahme-Leiste) – beide bleiben synchron
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.tool');
   if (!b) return;
   app.tool = b.dataset.tool;
   app.color = b.dataset.color;
-  document.querySelectorAll('.tool').forEach((x) =>
-    x.classList.toggle('on', x.dataset.tool === app.tool && x.dataset.color === app.color));
+  document.querySelectorAll('.tool').forEach((x) => x.classList.toggle('on', x === b));
 });
 
 function undo() {
@@ -675,7 +659,6 @@ function commit(pane, s) {
  *                              Kreuz: tippen oder ziehen für Größe)
  *  - 2 Finger tippen        → Play / Pause
  *  - 2 Finger auseinander/zusammen → zoomen, 2 Finger verschieben → Ausschnitt bewegen
- *  - 2 Finger lange halten  → Aufnahme-Modus beenden
  */
 const pointers = new Map();
 let gesture = null;
@@ -715,18 +698,12 @@ panes.forEach((pane) => {
       const cr = pane.canvas.getBoundingClientRect();
       const zr = zp ? zp.canvas.getBoundingClientRect() : cr;
       gesture = {
-        start: performance.now(), cx: c.x, cy: c.y, moved: false, done: false,
+        start: performance.now(), cx: c.x, cy: c.y, moved: false,
         zoomPane: zp,
         d0: Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)),
         s0: zp ? zp.zoom.s : 1,
         c0x: c.x - zr.left, c0y: c.y - zr.top,
         t0x: zp ? zp.zoom.x * zp.w : 0, t0y: zp ? zp.zoom.y * zp.h : 0,
-        timer: setTimeout(() => {
-          if (gesture && !gesture.moved) {
-            gesture.done = true;
-            if (app.rec) setRec(false);
-          }
-        }, 700),
       };
     }
   });
@@ -745,7 +722,6 @@ panes.forEach((pane) => {
       if (!gesture.moved &&
           (Math.abs(d - gesture.d0) > 12 || Math.hypot(c.x - gesture.cx, c.y - gesture.cy) > 12)) {
         gesture.moved = true;
-        clearTimeout(gesture.timer);
       }
       if (gesture.moved && gesture.zoomPane) gesture.zoomPane.pinch(gesture, c.x, c.y, d);
       return;
@@ -765,11 +741,10 @@ panes.forEach((pane) => {
 
     if (gesture) {
       if (pointers.size === 0) {
-        clearTimeout(gesture.timer);
         const zp = gesture.zoomPane;
         if (zp && zp.zoom.s < 1.03) zp.resetZoom(); // fast ganz herausgezoomt → sauber auf 1:1
         const quick = performance.now() - gesture.start < 400;
-        if (e.type === 'pointerup' && !gesture.moved && !gesture.done && quick) {
+        if (e.type === 'pointerup' && !gesture.moved && quick) {
           // War das Video beim Antippen gelaufen, ist es jetzt schon gestoppt → so lassen
           if (!(firstDown && firstDown.wasPlaying)) play();
         }
@@ -796,26 +771,6 @@ panes.forEach((pane) => {
   };
   cv.addEventListener('pointerup', endPointer);
   cv.addEventListener('pointercancel', endPointer);
-});
-
-/* ======================= Aufnahme-Modus ======================= */
-
-function setRec(on) {
-  app.rec = on;
-  body.classList.toggle('rec', on);
-}
-$('#recBtn').addEventListener('click', () => setRec(true));
-
-$('#recbar').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act]');
-  if (!b) return;
-  const act = b.dataset.act;
-  if (act === 'play') togglePlay();
-  else if (act === 'rev') toggleReverse();
-  else if (act === 'zoom') panes.forEach((p) => p.resetZoom());
-  else if (act === 'undo') undo();
-  else if (act === 'clear') clearDrawings();
-  else if (act === 'exit') setRec(false);
 });
 
 /* ======================= iOS: Zoomen der Seite verhindern ======================= */

@@ -1,6 +1,6 @@
 // Service Worker: zuerst aus dem Netz laden (damit Änderungen sofort ankommen),
 // ohne Internet die gespeicherte Version verwenden.
-const CACHE = 'tennis-analyse-v5';
+const CACHE = 'tennis-analyse-v6';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
                'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

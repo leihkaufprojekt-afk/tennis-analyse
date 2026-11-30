@@ -26,8 +26,6 @@
       <input id="file1" type="file" accept="video/*">
     </label>
     <button class="btn" id="mute" type="button">Ton aus</button>
-    <button class="btn" id="fps" type="button" title="Bilder pro Sekunde – tippen zum Ändern">30 fps</button>
-    <button class="btn rec" id="recBtn" type="button">● Aufnahme-Modus</button>
   </header>
 
   <!-- Videobereich: hier liegt NICHTS über dem Bild außer den eigenen Zeichnungen -->
@@ -86,7 +84,7 @@
     <!-- Nur sichtbar, wenn zwei Videos geladen sind -->
     <div class="row compare">
       <button class="btn" id="layoutBtn" type="button">Ansicht: Auto</button>
-      <button class="btn" id="couple" type="button">Koppeln</button>
+      <button class="btn" id="couple" type="button">Beide</button>
       <button class="btn" id="mirror" type="button">Spiegeln</button>
       <button class="btn danger x" id="removeProfi" type="button" aria-label="Profi-Video entfernen">✕</button>
     </div>
@@ -124,50 +122,6 @@
     </div>
   </section>
 
-  <!-- Schmale Leiste im Aufnahme-Modus: liegt NEBEN bzw. UNTER dem Video, nie darüber.
-       Reihenfolge = Paare (Querformat: 2 Spalten, Hochformat: 2 Reihen) -->
-  <nav id="recbar" aria-label="Aufnahme-Leiste">
-    <button class="btn" id="rprev" type="button" aria-label="Ein Bild zurück">
-      <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
-    </button>
-    <button class="btn" id="rnext" type="button" aria-label="Ein Bild vor">
-      <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
-    </button>
-    <button class="btn rev" data-act="rev" type="button" aria-label="Rückwärts abspielen">
-      <svg class="i-rev" viewBox="0 0 24 24"><path d="M17 4v16L4 12z"/></svg>
-        <svg class="i-rpause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-    </button>
-    <button class="btn" data-act="play" type="button" aria-label="Play/Pause">
-      <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
-      <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-    </button>
-    <button class="btn" data-act="undo" type="button" aria-label="Rückgängig">
-      <svg viewBox="0 0 24 24"><path d="M9 7H5V3M5.5 7.5A8 8 0 1 1 4 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-    </button>
-    <button class="btn danger" data-act="clear" type="button" aria-label="Alles löschen">
-      <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-    </button>
-    <button class="btn end" data-act="exit" type="button" aria-label="Aufnahme-Modus beenden">Ende</button>
-    <button class="btn zoombtn" data-act="zoom" type="button" aria-label="Zoom zurücksetzen">1:1</button>
-    <button class="btn tool red on" data-tool="circle" data-color="#ff3b30" type="button" aria-label="Roter Kreis">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
-    </button>
-    <button class="btn tool green" data-tool="circle" data-color="#34c759" type="button" aria-label="Grüner Kreis">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
-    </button>
-    <button class="btn tool red" data-tool="line" data-color="#ff3b30" type="button" aria-label="Rote Linie">
-      <svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
-    </button>
-    <button class="btn tool green" data-tool="line" data-color="#34c759" type="button" aria-label="Grüne Linie">
-      <svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
-    </button>
-    <button class="btn tool red" data-tool="cross" data-color="#ff3b30" type="button" aria-label="Rotes Kreuz">
-      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
-    </button>
-    <button class="btn tool green" data-tool="cross" data-color="#34c759" type="button" aria-label="Grünes Kreuz">
-      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
-    </button>
-  </nav>
 
   <script src="app.js"></script>
 </body>
